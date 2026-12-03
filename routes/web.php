@@ -6,17 +6,14 @@ use App\Http\Controllers\Api\TransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-// Halaman Utama Website
+// Halaman Utama
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Semua Endpoint API (didaftarkan eksplisit dengan prefix 'api' agar 100% terbaca di Vercel)
-Route::prefix('api')->group(function () {
-    Route::get('/health', function () {
-        return response()->json(['status' => 'ok']);
-    });
-
+// Fungsi pembungkus semua endpoint API
+$apiRoutes = function () {
+    Route::get('/health', fn() => response()->json(['status' => 'ok']));
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
 
@@ -35,4 +32,8 @@ Route::prefix('api')->group(function () {
 
         Route::get('/summary', [TransactionController::class, 'summary']);
     });
-});
+};
+
+// Daftarkan DUA-DUANYA (dengan prefix /api dan tanpa prefix /api) agar 100% tertangkap!
+Route::prefix('api')->group($apiRoutes);
+Route::group([], $apiRoutes);
